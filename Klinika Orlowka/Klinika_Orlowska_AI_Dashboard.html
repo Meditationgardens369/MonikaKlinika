@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klinika Orłowska & Face Poland — AI Strategy Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            50:  '#eef4f8',
+                            100: '#d6e1ea',
+                            200: '#a9bccf',
+                            300: '#7a94b0',
+                            400: '#4e6c8b',
+                            500: '#2f4a68',
+                            600: '#1e3550',
+                            700: '#15283e',
+                            800: '#0e1c2d',
+                            900: '#0a1422',
+                            950: '#060c17',
+                        },
+                        teal: {
+                            50:  '#ecfbf7',
+                            100: '#cdf3e9',
+                            200: '#9ce6d4',
+                            300: '#66d1b9',
+                            400: '#37b79c',
+                            500: '#1f9783',
+                            600: '#177969',
+                            700: '#135f54',
+                            800: '#0f4942',
+                        },
+                        pearl: {
+                            50:  '#fbfaf6',
+                            100: '#f5f2ea',
+                            200: '#ebe4d4',
+                            300: '#d8cfba',
+                        },
+                        rose: {
+                            100: '#f7dfd9',
+                            200: '#efc2b6',
+                            300: '#e39e8c',
+                            400: '#c27565',
+                        },
+                        gold: {
+                            100: '#f1e5c2',
+                            200: '#e2cb85',
+                            300: '#c9aa58',
+                            400: '#a88838',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        .font-serif { font-family: 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.01em; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a1422; }
+        ::-webkit-scrollbar-thumb { background: #177969; border-radius: 3px; }
+
+        .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.06); }
+        .glass-light { background: rgba(255,255,255,0.06); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 20px rgba(31,151,131,0.18); } 50% { box-shadow: 0 0 40px rgba(31,151,131,0.38); } }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        @keyframes breathe { 0%,100% { opacity:0.7; transform:scale(1); } 50% { opacity:1; transform:scale(1.05); } }
+        @keyframes shine { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+        .animate-fade-in { animation: fadeInUp 0.6s ease-out forwards; }
+        .animate-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+        .animate-breathe { animation: breathe 4s ease-in-out infinite; }
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+
+        .revenue-card {
+            background: linear-gradient(135deg, #0a1422 0%, #135f54 50%, #0a1422 100%);
+            background-size: 400% 400%;
+            animation: shimmer 8s ease infinite;
+        }
+
+        .tooth-bg {
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(31,151,131,0.08), transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(227,158,140,0.06), transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(201,170,88,0.04), transparent 50%);
+        }
+
+        .nav-item { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item:hover { transform: translateX(4px); }
+        .nav-item.active { border-left: 3px solid #37b79c; background: rgba(55,183,156,0.08); }
+
+        .tag { display:inline-flex; align-items:center; gap:4px; padding:2px 10px; border-radius:9999px; font-size:0.7rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; }
+
+        .slider-track { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: linear-gradient(to right, #177969 0%, #177969 var(--val), #15283e var(--val), #15283e 100%); outline: none; }
+        .slider-track::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #37b79c; cursor: pointer; box-shadow: 0 0 12px rgba(55,183,156,0.5); transition: transform 0.15s; }
+        .slider-track::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .inbox-row { transition: all 0.4s ease; }
+        .inbox-row:hover { background: rgba(55,183,156,0.05); }
+
+        .kpi-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+
+        .xray-overlay {
+            position: relative;
+            background: radial-gradient(ellipse at center, #1a2a3a 0%, #060c17 100%);
+            overflow: hidden;
+        }
+        .xray-overlay::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(110deg, transparent 30%, rgba(55,183,156,0.08) 50%, transparent 70%);
+            animation: shine 4s infinite;
+        }
+
+        .doctor-card { transition: all 0.3s ease; }
+        .doctor-card:hover { transform: translateY(-3px); border-color: rgba(201,170,88,0.4); }
+    </style>
+</head>
+<body class="bg-navy-950 text-navy-100 min-h-screen tooth-bg">
+
+<div class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <nav class="w-72 bg-navy-900/60 border-r border-white/5 flex flex-col fixed h-full z-50">
+        <div class="p-6 border-b border-white/5">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center text-pearl-50 font-black text-lg animate-breathe shadow-lg shadow-teal-800/40">KO</div>
+                <div>
+                    <div class="font-bold text-base tracking-tight text-pearl-50 font-serif">Klinika Orłowska</div>
+                    <div class="text-[10px] uppercase tracking-[0.2em] text-teal-300 font-semibold">Gdynia · AI Strategy</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 py-6 px-3 space-y-1 overflow-y-auto">
+            <button onclick="showSection('overview')" class="nav-item active w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 text-sm font-medium" data-section="overview">
+                <span class="text-lg">&#127973;</span>
+                <div>
+                    <div>Clinic Overview</div>
+                    <div class="text-[10px] text-navy-300 mt-0.5">The Sawicki Hybrid</div>
+                </div>
+            </button>
+            <button onclick="showSection('market')" class="nav-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 text-sm font-medium" data-section="market">
+                <span class="text-lg">&#128506;</span>
+                <div>
+                    <div>Market & Competition</div>
+                    <div class="text-[10px] text-navy-300 mt-0.5">The Orłowo Landscape</div>
+                </div>
+            </button>
+            <button onclick="showSection('diagnostic')" class="nav-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 text-sm font-medium" data-section="diagnostic">
+                <span class="text-lg">&#129463;</span>
+                <div>
+                    <div>Diagnostic AI</div>
+                    <div class="text-[10px] text-navy-300 mt-0.5">Pearl / Overjet X-Ray</div>
+                </div>
+            </button>
+            <button onclick="showSection('receptionist')" class="nav-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 text-sm font-medium" data-section="receptionist">
+                <span class="text-lg">&#129302;</span>
+                <div>
+                    <div>AI Receptionist</div>
+                    <div class="text-[10px] text-navy-300 mt-0.5">24/7 Smart Inbox</div>
+                </div>
+            </button>
+            <button onclick="showSection('carepath')" class="nav-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 text-sm font-medium" data-section="carepath">
+                <span class="text-lg">&#129658;</span>
+                <div>
+                    <div>Patient Care Loops</div>
+                    <div class="text-[10px] text-navy-300 mt-0.5">Pre-Op → Follow-Up</div>
+                </div>
+            </button>
+            <button onclick="showSection('face')" class="nav-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 text-sm font-medium" data-section="face">
+                <span class="text-lg">&#128132;</span>
+                <div>
+                    <div>FACE Philosophy</div>
+                    <div class="text-[10px] text-navy-300 mt-0.5">Face Poland Synergy</div>
+                </div>
+            </button>
+            <button onclick="showSection('tourism')" class="nav-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 text-sm font-medium" data-section="tourism">
+                <span class="text-lg">&#9973;</span>
+                <div>
+                    <div>Medical Tourism</div>
+                    <div class="text-[10px] text-navy-300 mt-0.5">Sea-Side Dental Wellness</div>
+                </div>
+            </button>
+            <button onclick="showSection('roi')" class="nav-item w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 text-sm font-medium" data-section="roi">
+                <span class="text-lg">&#128200;</span>
+                <div>
+                    <div>Revenue Impact</div>
+                    <div class="text-[10px] text-navy-300 mt-0.5">ROI & Roadmap</div>
+                </div>
+            </button>
+        </div>
+
+        <div class="p-4 border-t border-white/5">
+            <div class="glass rounded-xl p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></div>
+                    <span class="text-[10px] uppercase tracking-widest text-teal-300 font-semibold">Functional · Aesthetic · Excellence</span>
+                </div>
+                <div class="text-[11px] text-navy-300 leading-relaxed">AI designed for<br><strong class="text-teal-300">Dr. Monika Sawicka</strong><br><span class="text-[10px] text-navy-400">President, Face Poland</span></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="ml-72 flex-1 min-h-screen">
+
+        <header class="sticky top-0 z-40 bg-navy-950/80 backdrop-blur-xl border-b border-white/5 px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-pearl-50 font-serif" id="sectionTitle">Clinic Overview</h1>
+                    <p class="text-xs text-navy-300 mt-0.5" id="sectionSubtitle">The Sawicki Academic-Clinical Hybrid</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="glass rounded-full px-4 py-1.5 flex items-center gap-2">
+                        <div class="w-1.5 h-1.5 rounded-full bg-teal-400"></div>
+                        <span class="text-xs font-medium text-navy-200">Gdynia Orłowo · Baltic Coast</span>
+                    </div>
+                    <div class="glass rounded-full px-4 py-1.5">
+                        <span class="text-xs font-medium text-navy-200" id="currentTime"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-8">
+
+<!--  SECTIONS  -->
+<div id="sections-root">
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION 1: CLINIC OVERVIEW            -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-overview" class="section active">
+
+        <!-- Intro -->
+        <div class="glass rounded-2xl p-6 mb-6 border-l-4 border-teal-500" style="background: linear-gradient(135deg, rgba(55,183,156,0.07), rgba(227,158,140,0.04));">
+            <div class="flex items-start gap-5">
+                <div class="text-5xl">&#129463;</div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-1 text-pearl-50 font-serif">Where Academic Prestige Meets the Baltic Coast</h3>
+                    <p class="text-sm text-navy-200 leading-relaxed max-w-3xl">Klinika Orłowska is a 17-year, family-led dental institution in Gdynia's most affluent district — anchored by three <strong class="text-teal-300">PhD-level specialists</strong> with deep ties to the Medical University of Gdańsk. The clinic serves <strong class="text-pearl-100">3,000+ patients</strong> with complete interdisciplinary care (orthodontics, implantology, pediatrics, maxillofacial surgery) and houses the clinical soul of <strong class="text-rose-300">Face Poland</strong>, where Dr. Monika Sawicka serves as President.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today vs AI KPIs -->
+        <div class="text-[10px] uppercase tracking-widest text-rose-300 font-semibold mb-3 flex items-center gap-2">
+            <div class="h-px flex-1 bg-rose-300/20"></div><span>Today's Reality — "Digitally Passive"</span><div class="h-px flex-1 bg-rose-300/20"></div>
+        </div>
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="kpi-card glass rounded-2xl p-5 animate-fade-in">
+                <div class="text-[10px] uppercase tracking-widest text-navy-300 mb-1">Booking Channel</div>
+                <div class="text-3xl font-black text-rose-300">Email</div>
+                <div class="text-xs text-rose-200 mt-1">Wix form + Gmail, no live calendar</div>
+            </div>
+            <div class="kpi-card glass rounded-2xl p-5 animate-fade-in stagger-1">
+                <div class="text-[10px] uppercase tracking-widest text-navy-300 mb-1">Website Copyright</div>
+                <div class="text-3xl font-black text-rose-300">2023</div>
+                <div class="text-xs text-rose-200 mt-1">Stale content, no blog or cases</div>
+            </div>
+            <div class="kpi-card glass rounded-2xl p-5 animate-fade-in stagger-2">
+                <div class="text-[10px] uppercase tracking-widest text-navy-300 mb-1">International Patients</div>
+                <div class="text-3xl font-black text-rose-300">Untapped</div>
+                <div class="text-xs text-rose-200 mt-1">No EN/DE funnel, no tourism portal</div>
+            </div>
+            <div class="kpi-card glass rounded-2xl p-5 animate-fade-in stagger-3">
+                <div class="text-[10px] uppercase tracking-widest text-navy-300 mb-1">Diagnostic Support</div>
+                <div class="text-3xl font-black text-rose-300">Manual</div>
+                <div class="text-xs text-rose-200 mt-1">X-rays read unaided by clinicians</div>
+            </div>
+        </div>
+
+        <div class="text-[10px] uppercase tracking-widest text-teal-300 font-semibold mb-3 flex items-center gap-2">
+            <div class="h-px flex-1 bg-teal-300/20"></div><span>After AI — "2026 Industry Leader"</span><div class="h-px flex-1 bg-teal-300/20"></div>
+        </div>
+        <div class="grid grid-cols-4 gap-4 mb-8">
+            <div class="kpi-card glass rounded-2xl p-5 border border-teal-500/25">
+                <div class="text-[10px] uppercase tracking-widest text-navy-300 mb-1">Booking Channel</div>
+                <div class="text-3xl font-black text-teal-300">3 Clicks</div>
+                <div class="text-xs text-teal-200 mt-1">ZnanyLekarz + WhatsApp, live</div>
+            </div>
+            <div class="kpi-card glass rounded-2xl p-5 border border-teal-500/25">
+                <div class="text-[10px] uppercase tracking-widest text-navy-300 mb-1">Case Acceptance</div>
+                <div class="text-3xl font-black text-teal-300">+30%</div>
+                <div class="text-xs text-teal-200 mt-1">AI overlays on X-rays in real-time</div>
+            </div>
+            <div class="kpi-card glass rounded-2xl p-5 border border-teal-500/25">
+                <div class="text-[10px] uppercase tracking-widest text-navy-300 mb-1">Front-Desk Automated</div>
+                <div class="text-3xl font-black text-teal-300">80%</div>
+                <div class="text-xs text-teal-200 mt-1">Rondah AI handles routine calls</div>
+            </div>
+            <div class="kpi-card glass rounded-2xl p-5 border border-teal-500/25">
+                <div class="text-[10px] uppercase tracking-widest text-navy-300 mb-1">Doctor Note Time</div>
+                <div class="text-3xl font-black text-teal-300">−50%</div>
+                <div class="text-xs text-teal-200 mt-1">Ambient voice AI scribe</div>
+            </div>
+        </div>
+
+        <!-- Sawicki family cards + chart -->
+        <div class="grid grid-cols-12 gap-6 mb-6">
+            <div class="col-span-7 space-y-3">
+                <div class="text-[10px] uppercase tracking-widest text-gold-300 font-semibold mb-1 flex items-center gap-2">
+                    <div class="h-px flex-1 bg-gold-300/20"></div><span>The Sawicki Academic-Clinical Hybrid</span><div class="h-px flex-1 bg-gold-300/20"></div>
+                </div>
+                <div class="doctor-card glass rounded-2xl p-5 border-l-2 border-rose-300">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-sm font-bold text-pearl-50">Dr. Monika Sawicka</span>
+                                <span class="tag bg-rose-200/15 text-rose-200">President · Face Poland</span>
+                            </div>
+                            <div class="text-[11px] text-navy-300">PhD · Assistant Professor, Medical University of Gdańsk</div>
+                            <div class="text-[11px] text-teal-300 mt-1">Orthodontics · severe orthognathic defects</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[9px] uppercase tracking-widest text-navy-400">Strategic Role</div>
+                            <div class="text-xs text-gold-200 font-semibold">Institutional credibility<br>FACE Philosophy leadership</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="doctor-card glass rounded-2xl p-5 border-l-2 border-teal-400">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-sm font-bold text-pearl-50">Dr. Leszek Sawicki</span>
+                                <span class="tag bg-teal-400/15 text-teal-200">PASE · PSI Member</span>
+                            </div>
+                            <div class="text-[11px] text-navy-300">PhD · Implantologist · Pediatric Specialist</div>
+                            <div class="text-[11px] text-teal-300 mt-1">Pediatric dentistry · Implantology</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[9px] uppercase tracking-widest text-navy-400">Strategic Role</div>
+                            <div class="text-xs text-gold-200 font-semibold">Lifetime patient value<br>Family-oriented care</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="doctor-card glass rounded-2xl p-5 border-l-2 border-navy-300">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-sm font-bold text-pearl-50">Dr. Robert Sawicki</span>
+                                <span class="tag bg-navy-300/15 text-navy-200">Surgical Backbone</span>
+                            </div>
+                            <div class="text-[11px] text-navy-300">Maxillofacial Surgery Specialist</div>
+                            <div class="text-[11px] text-teal-300 mt-1">Oral &amp; maxillofacial surgery · trauma</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[9px] uppercase tracking-widest text-navy-400">Strategic Role</div>
+                            <div class="text-xs text-gold-200 font-semibold">High-complexity surgery<br>Closed-loop referrals</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="doctor-card glass rounded-2xl p-5 border-l-2 border-pearl-200">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-sm font-bold text-pearl-50">Dr. Natalia Kołaska</span>
+                                <span class="tag bg-pearl-200/15 text-pearl-200">Core Throughput</span>
+                            </div>
+                            <div class="text-[11px] text-navy-300">General Dentist</div>
+                            <div class="text-[11px] text-teal-300 mt-1">Conservative dentistry · Endodontics</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[9px] uppercase tracking-widest text-navy-400">Strategic Role</div>
+                            <div class="text-xs text-gold-200 font-semibold">Operational throughput<br>General-care volume</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patient mix chart -->
+            <div class="col-span-5 glass rounded-2xl p-6">
+                <div class="mb-4">
+                    <h3 class="font-bold text-base text-pearl-50 font-serif">Highest-Value Patient Groups</h3>
+                    <p class="text-xs text-navy-300 mt-0.5">The 3,000+ patient base, segmented</p>
+                </div>
+                <div class="relative" style="height:280px;">
+                    <canvas id="patientsChart"></canvas>
+                </div>
+                <div class="mt-4 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span><span>Complex ortho/surgical cases</span></div>
+                        <span class="font-bold text-teal-300">35%</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-300"></span><span>Families (pediatric → adult)</span></div>
+                        <span class="font-bold text-rose-300">30%</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-gold-200"></span><span>Aesthetic / regenerative</span></div>
+                        <span class="font-bold text-gold-200">20%</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-pearl-200"></span><span>Medical tourists (untapped)</span></div>
+                        <span class="font-bold text-pearl-200">15%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Friction points -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold mb-1 text-rose-300 font-serif text-lg">What's Holding the Business Back</h3>
+            <p class="text-xs text-navy-300 mb-4">The gap between clinical depth (high) and digital accessibility (low)</p>
+            <div class="grid grid-cols-4 gap-4">
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-rose-300">
+                    <div class="text-rose-300 text-2xl mb-2">&#9203;</div>
+                    <div class="text-xs font-semibold mb-1 text-pearl-50">Passive Engagement</div>
+                    <div class="text-[11px] text-navy-300">Static form, klinikaorlowska@gmail.com. Patients wait, lose momentum, go elsewhere.</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-rose-200">
+                    <div class="text-rose-200 text-2xl mb-2">&#128197;</div>
+                    <div class="text-xs font-semibold mb-1 text-pearl-50">No Real-Time Booking</div>
+                    <div class="text-[11px] text-navy-300">No ZnanyLekarz / Docplanner integration — now the Polish market standard.</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-gold-300">
+                    <div class="text-gold-300 text-2xl mb-2">&#128218;</div>
+                    <div class="text-xs font-semibold mb-1 text-pearl-50">Stale Content</div>
+                    <div class="text-[11px] text-navy-300">No blog, no case library. Invisible for "biostimulators", "regenerative aesthetics", "Invisalign Gdynia".</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-teal-400">
+                    <div class="text-teal-300 text-2xl mb-2">&#128241;</div>
+                    <div class="text-xs font-semibold mb-1 text-pearl-50">Social Disconnect</div>
+                    <div class="text-[11px] text-navy-300">Underperforming IG/FB. No "FACE Talk" reels — invisible to the Millennial/Gen Z aesthetics buyer.</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION 2: MARKET & COMPETITION       -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-market" class="section">
+
+        <div class="glass rounded-2xl p-6 mb-6 border-l-4 border-gold-300" style="background: linear-gradient(135deg, rgba(201,170,88,0.06), rgba(31,151,131,0.04));">
+            <div class="flex items-start gap-5">
+                <div class="text-5xl">&#128506;</div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-1 text-pearl-50 font-serif">Gdynia Orłowo — One of Poland's Most Competitive Medical Micro-Markets</h3>
+                    <p class="text-sm text-navy-200 leading-relaxed max-w-3xl">Orłowo is synonymous with prestige — high-net-worth local patients and seaside wellness visitors. Klinika Orłowska leads on <strong class="text-teal-300">clinical depth</strong> but lags on <strong class="text-rose-300">digital accessibility</strong>. Competitors are actively courting the international and Gen Z digital-native buyer.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6 mb-6">
+            <!-- Positioning chart -->
+            <div class="col-span-7 glass rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-pearl-50 font-serif">Positioning Map — Clinical Depth vs Digital Maturity</h3>
+                        <p class="text-xs text-navy-300 mt-0.5">Bigger bubble = stronger target-market fit</p>
+                    </div>
+                </div>
+                <div class="relative" style="height:360px;">
+                    <canvas id="marketChart"></canvas>
+                </div>
+                <div class="mt-3 flex items-center justify-between text-[10px] text-navy-400">
+                    <span>&larr; Low digital maturity</span>
+                    <span>High digital maturity &rarr;</span>
+                </div>
+            </div>
+
+            <!-- Competitor cards -->
+            <div class="col-span-5 space-y-3">
+                <div class="glass rounded-2xl p-4 border-l-2 border-teal-400">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-pearl-50">Klinika Orłowska</span>
+                        <span class="tag bg-teal-400/15 text-teal-200">You</span>
+                    </div>
+                    <div class="text-[11px] text-navy-300 mb-2">Academic prestige · Family-led · FACE Philosophy</div>
+                    <div class="flex items-center gap-3 text-[10px]">
+                        <span class="text-teal-300 font-semibold">Clinical: 9.5/10</span>
+                        <span class="text-rose-300 font-semibold">Digital: 3/10</span>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-4 border-l-2 border-rose-300">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-pearl-50">Baltic Ortho Clinic</span>
+                        <span class="tag bg-rose-200/15 text-rose-200">Aesthetic</span>
+                    </div>
+                    <div class="text-[11px] text-navy-300 mb-2">Modern branding · bilingual polished interface</div>
+                    <div class="flex items-center gap-3 text-[10px]">
+                        <span class="text-teal-300 font-semibold">Clinical: 7/10</span>
+                        <span class="text-rose-300 font-semibold">Digital: 7/10</span>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-4 border-l-2 border-gold-300">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-pearl-50">Clinica Del Mare</span>
+                        <span class="tag bg-gold-200/15 text-gold-200">Tourism</span>
+                    </div>
+                    <div class="text-[11px] text-navy-300 mb-2">UK/US/Canada patients · transparent pricing</div>
+                    <div class="flex items-center gap-3 text-[10px]">
+                        <span class="text-teal-300 font-semibold">Clinical: 7/10</span>
+                        <span class="text-rose-300 font-semibold">Digital: 9/10</span>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-4 border-l-2 border-pearl-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-pearl-50">NeoDentis</span>
+                        <span class="tag bg-pearl-200/15 text-pearl-200">Tech</span>
+                    </div>
+                    <div class="text-[11px] text-navy-300 mb-2">High-tech diagnostic equipment · local families</div>
+                    <div class="flex items-center gap-3 text-[10px]">
+                        <span class="text-teal-300 font-semibold">Clinical: 7.5/10</span>
+                        <span class="text-rose-300 font-semibold">Digital: 6.5/10</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2026 market trends -->
+        <div class="glass rounded-2xl p-6 mb-6">
+            <h3 class="font-bold mb-1 text-pearl-50 font-serif text-lg">2025–2026 Aesthetic Market Trends</h3>
+            <p class="text-xs text-navy-300 mb-5">The industry has shifted from "overfilled" to "regeneration" and "wellness integration" — and the FACE Philosophy is already perfectly aligned.</p>
+            <div class="grid grid-cols-4 gap-4">
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-teal-400">
+                    <div class="text-2xl mb-2">&#129516;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Regenerative Aesthetics</h5>
+                    <p class="text-[11px] text-navy-300">PRF, exosomes, bio-stimulators. Post-implant healing &amp; peri-oral rejuvenation.</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-rose-300">
+                    <div class="text-2xl mb-2">&#128132;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Tweakments</h5>
+                    <p class="text-[11px] text-navy-300">Subtle "baby botox" &amp; cannula fillers for natural jawline refinement.</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-gold-300">
+                    <div class="text-2xl mb-2">&#127807;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Longevity Integration</h5>
+                    <p class="text-[11px] text-navy-300">Bundle dental with IV nutrients &amp; stress-relief retreats by the sea.</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-pearl-200">
+                    <div class="text-2xl mb-2">&#129302;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">AI-Powered Diagnostics</h5>
+                    <p class="text-[11px] text-navy-300">Real-time X-ray overlays build patient trust and accelerate consent.</p>
+                </div>
+            </div>
+            <div class="mt-4 bg-teal-800/20 rounded-xl p-4 border border-teal-500/20 text-center">
+                <span class="text-xs text-teal-200 font-semibold">Strategic move: rebrand "Aesthetic Dentistry" &rarr; "<span class="text-teal-300 font-bold">Regenerative Dental Wellness</span>"</span>
+            </div>
+        </div>
+
+        <!-- Digital audit -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold mb-4 text-pearl-50 font-serif text-lg">Digital Audit — klinikaorlowska.pl (Wix)</h3>
+            <div class="grid grid-cols-3 gap-4">
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-rose-300">
+                    <div class="text-xs font-semibold mb-2 text-rose-300">Current Stack</div>
+                    <ul class="space-y-1.5 text-[11px] text-navy-300">
+                        <li>&#10007; Wix brochureware</li>
+                        <li>&#10007; Static contact form</li>
+                        <li>&#10007; No live calendar</li>
+                        <li>&#10007; Copyright 2023</li>
+                        <li>&#10007; Gmail address for inquiries</li>
+                    </ul>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-gold-300">
+                    <div class="text-xs font-semibold mb-2 text-gold-300">2026 Target</div>
+                    <ul class="space-y-1.5 text-[11px] text-navy-300">
+                        <li>&#10003; Headless WordPress / React</li>
+                        <li>&#10003; ZnanyLekarz / Docplanner Pro</li>
+                        <li>&#10003; Rondah AI receptionist</li>
+                        <li>&#10003; 3Shape Digital Smile Design</li>
+                        <li>&#10003; Multilingual PL · EN · DE</li>
+                    </ul>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-teal-400">
+                    <div class="text-xs font-semibold mb-2 text-teal-300">Business Impact</div>
+                    <ul class="space-y-1.5 text-[11px] text-navy-300">
+                        <li>&#10003; +30% case acceptance</li>
+                        <li>&#10003; +37% disease detection</li>
+                        <li>&#10003; 80% fewer admin calls</li>
+                        <li>&#10003; 50% less doctor note-time</li>
+                        <li>&#10003; ROI in 6–12 months</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION 3: DIAGNOSTIC AI              -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-diagnostic" class="section">
+
+        <div class="glass rounded-2xl p-6 mb-6 border-l-4 border-teal-500" style="background: linear-gradient(135deg, rgba(55,183,156,0.07), rgba(15,73,66,0.04));">
+            <div class="flex items-start gap-5">
+                <div class="text-5xl">&#129463;</div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-1 text-pearl-50 font-serif">AI as the Clinician's Second Opinion</h3>
+                    <p class="text-sm text-navy-200 leading-relaxed max-w-3xl">Diagnostic AI tools like <strong class="text-teal-300">Pearl</strong> and <strong class="text-teal-300">Overjet</strong> use computer vision to analyse 2D &amp; 3D radiographs in real time. For a clinic led by academic authorities, AI provides validation that accelerates the <strong class="text-pearl-100">"skepticism &rarr; partnership"</strong> shift — reported <strong class="text-gold-200">+30% treatment acceptance</strong> and <strong class="text-gold-200">+37% disease detection</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulated X-Ray with overlays -->
+        <div class="grid grid-cols-12 gap-6 mb-6">
+            <div class="col-span-7 glass rounded-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between" style="background: rgba(55,183,156,0.05);">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">&#129514;</span>
+                        <div>
+                            <h4 class="font-bold text-sm text-pearl-50">Live Panoramic Analysis</h4>
+                            <p class="text-[10px] text-teal-300">Patient #4821 · uploaded 2 min ago</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></div>
+                        <span class="text-[10px] uppercase tracking-widest text-teal-300 font-semibold">AI Scanning</span>
+                    </div>
+                </div>
+                <div class="xray-overlay p-6" style="height: 360px;">
+                    <!-- SVG simulated X-ray with annotations -->
+                    <svg viewBox="0 0 600 300" class="w-full h-full">
+                        <defs>
+                            <radialGradient id="skull" cx="50%" cy="50%" r="60%">
+                                <stop offset="0%" stop-color="#2a3a4a" />
+                                <stop offset="100%" stop-color="#0a1422" />
+                            </radialGradient>
+                            <linearGradient id="toothG" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#d8cfba" />
+                                <stop offset="100%" stop-color="#8a9fb5" />
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="300" cy="150" rx="280" ry="130" fill="url(#skull)" opacity="0.5"/>
+
+                        <!-- Upper arch of teeth -->
+                        <g id="upper" fill="url(#toothG)" opacity="0.8">
+                            <rect x="80"  y="100" width="22" height="32" rx="4"/>
+                            <rect x="110" y="96"  width="22" height="34" rx="4"/>
+                            <rect x="140" y="92"  width="22" height="36" rx="4"/>
+                            <rect x="170" y="88"  width="22" height="38" rx="4"/>
+                            <rect x="200" y="85"  width="22" height="40" rx="4"/>
+                            <rect x="230" y="83"  width="22" height="42" rx="4"/>
+                            <rect x="260" y="82"  width="22" height="42" rx="4"/>
+                            <rect x="290" y="82"  width="22" height="42" rx="4"/>
+                            <rect x="320" y="83"  width="22" height="42" rx="4"/>
+                            <rect x="350" y="85"  width="22" height="40" rx="4"/>
+                            <rect x="380" y="88"  width="22" height="38" rx="4"/>
+                            <rect x="410" y="92"  width="22" height="36" rx="4"/>
+                            <rect x="440" y="96"  width="22" height="34" rx="4"/>
+                            <rect x="470" y="100" width="22" height="32" rx="4"/>
+                        </g>
+
+                        <!-- Lower arch -->
+                        <g id="lower" fill="url(#toothG)" opacity="0.8">
+                            <rect x="80"  y="170" width="22" height="32" rx="4"/>
+                            <rect x="110" y="172" width="22" height="34" rx="4"/>
+                            <rect x="140" y="174" width="22" height="36" rx="4"/>
+                            <rect x="170" y="175" width="22" height="38" rx="4"/>
+                            <rect x="200" y="176" width="22" height="40" rx="4"/>
+                            <rect x="230" y="177" width="22" height="42" rx="4"/>
+                            <rect x="260" y="178" width="22" height="42" rx="4"/>
+                            <rect x="290" y="178" width="22" height="42" rx="4"/>
+                            <rect x="320" y="177" width="22" height="42" rx="4"/>
+                            <rect x="350" y="176" width="22" height="40" rx="4"/>
+                            <rect x="380" y="175" width="22" height="38" rx="4"/>
+                            <rect x="410" y="174" width="22" height="36" rx="4"/>
+                            <rect x="440" y="172" width="22" height="34" rx="4"/>
+                            <rect x="470" y="170" width="22" height="32" rx="4"/>
+                        </g>
+
+                        <!-- AI overlays -->
+                        <g>
+                            <!-- Caries -->
+                            <rect x="198" y="83" width="26" height="44" rx="6" fill="none" stroke="#fb7185" stroke-width="2">
+                                <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/>
+                            </rect>
+                            <text x="230" y="70" font-size="10" fill="#fb7185" font-weight="700">CARIES · 94%</text>
+
+                            <!-- Bone loss -->
+                            <rect x="378" y="173" width="26" height="42" rx="6" fill="none" stroke="#e2cb85" stroke-width="2">
+                                <animate attributeName="opacity" values="0.4;1;0.4" dur="2.4s" repeatCount="indefinite"/>
+                            </rect>
+                            <text x="410" y="235" font-size="10" fill="#e2cb85" font-weight="700">BONE LOSS · 81%</text>
+
+                            <!-- Periapical lesion -->
+                            <circle cx="152" cy="128" r="12" fill="none" stroke="#37b79c" stroke-width="2">
+                                <animate attributeName="r" values="10;14;10" dur="2.2s" repeatCount="indefinite"/>
+                            </circle>
+                            <text x="80" y="155" font-size="10" fill="#37b79c" font-weight="700">PERIAPICAL · 88%</text>
+
+                            <!-- Missing tooth candidate for implant -->
+                            <rect x="260" y="178" width="22" height="42" rx="4" fill="none" stroke="#a9bccf" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <text x="270" y="245" font-size="10" fill="#a9bccf" font-weight="700" text-anchor="middle">IMPLANT CANDIDATE</text>
+                        </g>
+
+                        <!-- Scan line -->
+                        <line x1="0" x2="600" y1="150" y2="150" stroke="#37b79c" stroke-width="1" stroke-dasharray="3 6" opacity="0.5">
+                            <animate attributeName="y1" values="30;270;30" dur="6s" repeatCount="indefinite"/>
+                            <animate attributeName="y2" values="30;270;30" dur="6s" repeatCount="indefinite"/>
+                        </line>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Findings panel -->
+            <div class="col-span-5 glass rounded-2xl p-6">
+                <h4 class="font-bold text-base text-pearl-50 font-serif mb-1">AI Findings — Ready for Dr. Sawicki</h4>
+                <p class="text-[10px] text-navy-400 mb-4">Structured second opinion · one-click patient export</p>
+
+                <div class="space-y-3">
+                    <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-rose-300">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-rose-300 mb-0.5">Incipient Caries · Tooth 11</div>
+                                <div class="text-[11px] text-navy-300">Early enamel demineralisation on the mesial surface.</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-black text-rose-300">94%</div>
+                                <div class="text-[9px] text-navy-400">confidence</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-gold-300">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-gold-300 mb-0.5">Horizontal Bone Loss · Lower-left quadrant</div>
+                                <div class="text-[11px] text-navy-300">Consistent with moderate chronic periodontitis.</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-black text-gold-300">81%</div>
+                                <div class="text-[9px] text-navy-400">confidence</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-teal-400">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-teal-300 mb-0.5">Periapical Lesion · Tooth 24</div>
+                                <div class="text-[11px] text-navy-300">Suggests irreversible pulpitis — endo referral.</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-black text-teal-300">88%</div>
+                                <div class="text-[9px] text-navy-400">confidence</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-pearl-200">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-pearl-100 mb-0.5">Implant Opportunity · Site 36</div>
+                                <div class="text-[11px] text-navy-300">Missing tooth, bone volume adequate — single implant candidate.</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-black text-pearl-100">92%</div>
+                                <div class="text-[9px] text-navy-400">confidence</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 bg-teal-800/20 rounded-xl p-3 border border-teal-500/20">
+                    <div class="text-[10px] text-teal-200 font-semibold uppercase tracking-widest mb-1">Patient-facing export</div>
+                    <div class="text-[11px] text-navy-200">Colour-coded PDF "Oral Health Report" sent via email &amp; WhatsApp — before the patient even leaves the chair.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Three impact cards -->
+        <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="glass rounded-2xl p-5 text-center">
+                <div class="text-4xl font-black text-teal-300 mb-1">+30%</div>
+                <div class="text-xs text-navy-300">Treatment acceptance when patients see<br>AI-highlighted areas on their own X-ray</div>
+            </div>
+            <div class="glass rounded-2xl p-5 text-center">
+                <div class="text-4xl font-black text-teal-300 mb-1">+37%</div>
+                <div class="text-xs text-navy-300">More disease detected vs unaided reading<br>— incipient caries, bone loss, lesions</div>
+            </div>
+            <div class="glass rounded-2xl p-5 text-center">
+                <div class="text-4xl font-black text-teal-300 mb-1">&lt; 4s</div>
+                <div class="text-xs text-navy-300">From X-ray upload to annotated overlay<br>ready in the consultation room</div>
+            </div>
+        </div>
+
+        <!-- Ambient voice AI -->
+        <div class="glass rounded-2xl p-6">
+            <div class="flex items-start gap-4 mb-4">
+                <div class="text-3xl">&#127908;</div>
+                <div>
+                    <h3 class="font-bold text-lg text-pearl-50 font-serif">Ambient Voice AI — Eliminating the Keyboard</h3>
+                    <p class="text-xs text-navy-300 mt-1 max-w-3xl">Pearl Voice or Doctolib's Consultation Assistant listens to the clinician–patient conversation and auto-generates structured notes &amp; periodontal charts. Doctors report <strong class="text-teal-300">50% less documentation time</strong> — the Sawicki team keeps their 3,000+ volume without sacrificing presence in the room.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-3">
+                <div class="bg-navy-800/60 rounded-xl p-3 border-t-2 border-teal-400 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-navy-400">Step 1</div>
+                    <div class="text-xs font-bold text-pearl-50 mt-1">Listen</div>
+                    <div class="text-[10px] text-navy-300 mt-1">Microphone captures consult</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-3 border-t-2 border-teal-400 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-navy-400">Step 2</div>
+                    <div class="text-xs font-bold text-pearl-50 mt-1">Transcribe</div>
+                    <div class="text-[10px] text-navy-300 mt-1">PL/EN/DE with dental ontology</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-3 border-t-2 border-teal-400 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-navy-400">Step 3</div>
+                    <div class="text-xs font-bold text-pearl-50 mt-1">Structure</div>
+                    <div class="text-[10px] text-navy-300 mt-1">SOAP + perio chart + codes</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-3 border-t-2 border-teal-400 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-navy-400">Step 4</div>
+                    <div class="text-xs font-bold text-pearl-50 mt-1">Review</div>
+                    <div class="text-[10px] text-navy-300 mt-1">Doctor one-click approves</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION 4: AI RECEPTIONIST            -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-receptionist" class="section">
+
+        <div class="glass rounded-2xl p-6 mb-6 border-l-4 border-teal-500" style="background: linear-gradient(135deg, rgba(55,183,156,0.06), rgba(201,170,88,0.04));">
+            <div class="flex items-start gap-5">
+                <div class="text-5xl">&#129302;</div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-1 text-pearl-50 font-serif">The 24/7 AI Receptionist — Rondah AI</h3>
+                    <p class="text-sm text-navy-200 leading-relaxed max-w-3xl">Every inbound message — call, WhatsApp, web chat, email — is read, classified, and routed. Simple questions (hours, pricing, directions) are answered instantly. Complex cases (orthognathic referrals, pediatric emergencies, international patients) are triaged and escalated to the right Sawicki. <strong class="text-teal-300">80% of front-desk work</strong> handled without staff time.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live status -->
+        <div class="glass rounded-2xl p-4 mb-6 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="flex gap-1">
+                    <div class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></div>
+                    <div class="w-2 h-2 rounded-full bg-teal-400 animate-pulse" style="animation-delay:0.3s"></div>
+                    <div class="w-2 h-2 rounded-full bg-teal-400 animate-pulse" style="animation-delay:0.6s"></div>
+                </div>
+                <span class="text-sm font-medium">Rondah AI Active · WhatsApp + Web + Phone</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-xs"><span class="text-teal-300 font-bold">47</span> messages today</div>
+                <div class="text-xs"><span class="text-teal-300 font-bold">96.4%</span> accuracy</div>
+                <div class="text-xs"><span class="text-teal-300 font-bold">&lt;4s</span> first reply</div>
+            </div>
+        </div>
+
+        <!-- Inbox table -->
+        <div class="glass rounded-2xl overflow-hidden mb-6">
+            <div class="bg-navy-800/50 px-6 py-4 border-b border-white/5">
+                <div class="grid grid-cols-12 text-[10px] uppercase tracking-widest text-navy-400 font-semibold">
+                    <div class="col-span-1">Priority</div>
+                    <div class="col-span-4">Incoming Message</div>
+                    <div class="col-span-2">AI Category</div>
+                    <div class="col-span-1">Lang</div>
+                    <div class="col-span-2">Action Taken</div>
+                    <div class="col-span-2">Speed</div>
+                </div>
+            </div>
+            <div id="inboxRows" class="divide-y divide-white/5"></div>
+        </div>
+
+        <!-- How it works 4-step -->
+        <div class="glass rounded-2xl p-6 mb-6">
+            <h3 class="font-bold mb-4 text-pearl-50 font-serif text-lg">How It Works</h3>
+            <div class="grid grid-cols-4 gap-4">
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-teal-400">
+                    <div class="text-teal-300 text-2xl mb-2">&#128232;</div>
+                    <div class="text-xs font-semibold mb-1 text-pearl-50">1. Receive</div>
+                    <div class="text-[11px] text-navy-300">AI reads every incoming message across channels, detects the language (PL/EN/DE/SV), and understands intent.</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-teal-300">
+                    <div class="text-teal-300 text-2xl mb-2">&#129504;</div>
+                    <div class="text-xs font-semibold mb-1 text-pearl-50">2. Classify</div>
+                    <div class="text-[11px] text-navy-300">Routine (hours, price, directions) vs. clinical (pain, sensitive cases) vs. high-value (international, complex ortho).</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-gold-300">
+                    <div class="text-gold-300 text-2xl mb-2">&#9889;</div>
+                    <div class="text-xs font-semibold mb-1 text-pearl-50">3. Act</div>
+                    <div class="text-[11px] text-navy-300">Auto-books into ZnanyLekarz slots, answers insurance &amp; NFZ questions, collects pre-consult info, confirms appointment.</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-rose-300">
+                    <div class="text-rose-300 text-2xl mb-2">&#128721;</div>
+                    <div class="text-xs font-semibold mb-1 text-pearl-50">4. Escalate</div>
+                    <div class="text-[11px] text-navy-300">Dental trauma, children in pain, or VIP tourism leads are flagged instantly to the right Sawicki via Slack/WhatsApp.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multilingual -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold mb-4 text-pearl-50 font-serif text-lg">Works in Any Language, Instantly</h3>
+            <p class="text-xs text-navy-300 mb-4">The Baltic coast is a seaside resort corridor — every summer it fills with international patients. Rondah speaks them all.</p>
+            <div class="grid grid-cols-5 gap-3">
+                <div class="bg-navy-800/60 rounded-xl p-4 text-center">
+                    <div class="text-2xl mb-2">&#127477;&#127473;</div>
+                    <div class="text-xs font-bold mb-1 text-pearl-50">Polski</div>
+                    <div class="text-[10px] text-navy-400 italic">"Chcę umówić wizytę na ortodontę..."</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 text-center">
+                    <div class="text-2xl mb-2">&#127468;&#127463;</div>
+                    <div class="text-xs font-bold mb-1 text-pearl-50">English</div>
+                    <div class="text-[10px] text-navy-400 italic">"I'm visiting Gdynia — need an emergency dentist..."</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 text-center">
+                    <div class="text-2xl mb-2">&#127465;&#127466;</div>
+                    <div class="text-xs font-bold mb-1 text-pearl-50">Deutsch</div>
+                    <div class="text-[10px] text-navy-400 italic">"Ich interessiere mich für Implantate..."</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 text-center">
+                    <div class="text-2xl mb-2">&#127480;&#127466;</div>
+                    <div class="text-xs font-bold mb-1 text-pearl-50">Svenska</div>
+                    <div class="text-[10px] text-navy-400 italic">"Jag vill boka en tid för Invisalign..."</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 text-center">
+                    <div class="text-2xl mb-2">&#127475;&#127476;</div>
+                    <div class="text-xs font-bold mb-1 text-pearl-50">Norsk</div>
+                    <div class="text-[10px] text-navy-400 italic">"Hvor mye koster et tannimplantat?"</div>
+                </div>
+            </div>
+            <div class="mt-4 bg-teal-800/20 rounded-xl p-4 border border-teal-500/20 text-center">
+                <span class="text-xs text-teal-200 font-semibold">Native-quality reply in every language — no staff translation, ever.</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION 5: PATIENT CARE LOOPS         -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-carepath" class="section">
+
+        <div class="glass rounded-2xl p-6 mb-6 border-l-4 border-rose-300" style="background: linear-gradient(135deg, rgba(227,158,140,0.06), rgba(55,183,156,0.04));">
+            <div class="flex items-start gap-5">
+                <div class="text-5xl">&#129658;</div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-1 text-pearl-50 font-serif">The Patient Journey, Automated with Care</h3>
+                    <p class="text-sm text-navy-200 leading-relaxed max-w-3xl">Dentistry is full of moments where patients feel anxious and alone — the night before surgery, the days of swelling after an implant, the long wait between orthodontic adjustments. AI sends <strong class="text-rose-200">the right message at the right time</strong> via WhatsApp, so patients feel held, not forgotten. Fewer missed appointments. Fewer "is this normal?" panics. Higher review scores.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Post-implant timeline -->
+        <div class="glass rounded-2xl p-8 mb-6">
+            <h3 class="font-bold mb-2 text-pearl-50 font-serif text-lg">Example: Post-Implant Recovery Loop (Dr. Leszek / Dr. Robert)</h3>
+            <p class="text-xs text-navy-300 mb-8">AI sends 7 WhatsApp touchpoints over 14 days — anchored to the exact surgery date</p>
+
+            <div class="relative">
+                <div class="absolute top-8 left-0 right-0 h-0.5 bg-gradient-to-r from-teal-500 via-rose-200 to-teal-500"></div>
+                <div class="grid grid-cols-7 gap-2 relative">
+                    <div class="text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-teal-600 mx-auto flex items-center justify-center text-2xl relative z-10 shadow-lg shadow-teal-600/30">&#128138;</div>
+                        <div class="mt-4 text-xs font-bold text-teal-300">Day −1</div>
+                        <div class="text-[10px] text-navy-200 mt-1 font-semibold">PRE-OP</div>
+                        <div class="mt-2 bg-navy-800/80 rounded-lg p-2">
+                            <div class="text-[9px] text-navy-300">Fasting instructions, antibiotic reminder, directions, parking.</div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-teal-500 mx-auto flex items-center justify-center text-2xl relative z-10">&#129463;</div>
+                        <div class="mt-4 text-xs font-bold text-teal-300">Day 0</div>
+                        <div class="text-[10px] text-navy-200 mt-1 font-semibold">SURGERY</div>
+                        <div class="mt-2 bg-navy-800/80 rounded-lg p-2">
+                            <div class="text-[9px] text-navy-300">"Procedure complete. Rest now. Ice 20 min on / 20 off tonight."</div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-navy-700 border border-rose-300/30 mx-auto flex items-center justify-center text-2xl relative z-10">&#129657;</div>
+                        <div class="mt-4 text-xs font-bold text-rose-300">Day 1</div>
+                        <div class="text-[10px] text-navy-200 mt-1 font-semibold">CHECK-IN</div>
+                        <div class="mt-2 bg-navy-800/80 rounded-lg p-2">
+                            <div class="text-[9px] text-navy-300">"Mild swelling &amp; bruising is normal. Keep head elevated tonight."</div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-navy-700 border border-rose-300/30 mx-auto flex items-center justify-center text-2xl relative z-10">&#127756;</div>
+                        <div class="mt-4 text-xs font-bold text-rose-300">Day 3</div>
+                        <div class="text-[10px] text-navy-200 mt-1 font-semibold">RED FLAGS</div>
+                        <div class="mt-2 bg-navy-800/80 rounded-lg p-2">
+                            <div class="text-[9px] text-navy-300">Photo triage — patient sends pic, AI screens for infection signs.</div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-navy-700 border border-teal-400/30 mx-auto flex items-center justify-center text-2xl relative z-10">&#127806;</div>
+                        <div class="mt-4 text-xs font-bold text-teal-300">Day 7</div>
+                        <div class="text-[10px] text-navy-200 mt-1 font-semibold">SOFT DIET</div>
+                        <div class="mt-2 bg-navy-800/80 rounded-lg p-2">
+                            <div class="text-[9px] text-navy-300">Soft-diet recipe ideas &amp; rinse reminders to protect the graft.</div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-navy-700 border border-gold-300/30 mx-auto flex items-center justify-center text-2xl relative z-10">&#11088;</div>
+                        <div class="mt-4 text-xs font-bold text-gold-300">Day 10</div>
+                        <div class="text-[10px] text-navy-200 mt-1 font-semibold">REVIEW ASK</div>
+                        <div class="mt-2 bg-navy-800/80 rounded-lg p-2">
+                            <div class="text-[9px] text-navy-300">Asks for a Google review at the peak-satisfaction moment.</div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-teal-600 mx-auto flex items-center justify-center text-2xl relative z-10 shadow-lg shadow-teal-600/30">&#128197;</div>
+                        <div class="mt-4 text-xs font-bold text-teal-300">Day 14</div>
+                        <div class="text-[10px] text-navy-200 mt-1 font-semibold">SUTURE OUT</div>
+                        <div class="mt-2 bg-navy-800/80 rounded-lg p-2">
+                            <div class="text-[9px] text-navy-300">"Your suture removal visit is tomorrow at 10:30. See you soon."</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Three specialty loops -->
+        <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="glass rounded-2xl p-6 border border-rose-300/15">
+                <h4 class="font-bold text-sm mb-3 text-rose-300">Orthodontic (Dr. Monika)</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-300/10 flex items-center justify-center text-rose-300 text-sm">&#129525;</div>
+                        <div class="text-xs text-navy-200">Week 1: aligner-change reminders</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-300/10 flex items-center justify-center text-rose-300 text-sm">&#128247;</div>
+                        <div class="text-xs text-navy-200">Weekly selfie &rarr; AI tracks aligner fit</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-300/10 flex items-center justify-center text-rose-300 text-sm">&#128276;</div>
+                        <div class="text-xs text-navy-200">Alerts patient (and doctor) if off-track</div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass rounded-2xl p-6 border border-teal-500/15">
+                <h4 class="font-bold text-sm mb-3 text-teal-300">Pediatric (Dr. Leszek)</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-400/10 flex items-center justify-center text-teal-300 text-sm">&#129412;</div>
+                        <div class="text-xs text-navy-200">Pre-visit: playful voice note for the child</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-400/10 flex items-center justify-center text-teal-300 text-sm">&#128522;</div>
+                        <div class="text-xs text-navy-200">Parent recall every 6 months (automated)</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-400/10 flex items-center justify-center text-teal-300 text-sm">&#129701;</div>
+                        <div class="text-xs text-navy-200">Fluoride &amp; habit tips sent to parents</div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass rounded-2xl p-6 border border-gold-300/15">
+                <h4 class="font-bold text-sm mb-3 text-gold-300">Aesthetic &amp; Whitening</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-gold-300/10 flex items-center justify-center text-gold-300 text-sm">&#9749;</div>
+                        <div class="text-xs text-navy-200">Post-whitening: staining foods to avoid</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-gold-300/10 flex items-center justify-center text-gold-300 text-sm">&#128247;</div>
+                        <div class="text-xs text-navy-200">"Smile selfie" prompt for social proof</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-gold-300/10 flex items-center justify-center text-gold-300 text-sm">&#127873;</div>
+                        <div class="text-xs text-navy-200">6-month touch-up reminder</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Before / After -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-6">
+                <h4 class="font-bold text-sm mb-4 text-rose-300">Without Patient Care Loops</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-300/10 flex items-center justify-center text-rose-300 text-sm">&#10007;</div>
+                        <div class="text-xs text-navy-200">Patients panic at day-2 swelling &mdash; flood the clinic with calls</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-300/10 flex items-center justify-center text-rose-300 text-sm">&#10007;</div>
+                        <div class="text-xs text-navy-200">No-shows on orthodontic adjustments (15–20%)</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-300/10 flex items-center justify-center text-rose-300 text-sm">&#10007;</div>
+                        <div class="text-xs text-navy-200">Review requests feel awkward &mdash; staff rarely ask</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-300/10 flex items-center justify-center text-rose-300 text-sm">&#10007;</div>
+                        <div class="text-xs text-navy-200">Recalls slip &mdash; patients forget 6-month check-ups</div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass rounded-2xl p-6 border border-teal-500/25 animate-pulse-glow">
+                <h4 class="font-bold text-sm mb-4 text-teal-300">With AI Care Loops</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-400/10 flex items-center justify-center text-teal-300 text-sm">&#10003;</div>
+                        <div class="text-xs text-navy-200">Patients feel held every step &mdash; panic calls drop ~70%</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-400/10 flex items-center justify-center text-teal-300 text-sm">&#10003;</div>
+                        <div class="text-xs text-navy-200">Smart reminders cut no-shows to &lt; 5%</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-400/10 flex items-center justify-center text-teal-300 text-sm">&#10003;</div>
+                        <div class="text-xs text-navy-200">Automated review asks &mdash; 3x more Google reviews</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-400/10 flex items-center justify-center text-teal-300 text-sm">&#10003;</div>
+                        <div class="text-xs text-navy-200">100% recall coverage &mdash; no patient slips away</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION 6: FACE PHILOSOPHY            -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-face" class="section">
+
+        <div class="glass rounded-2xl p-6 mb-6 border-l-4 border-rose-300" style="background: linear-gradient(135deg, rgba(227,158,140,0.08), rgba(201,170,88,0.05));">
+            <div class="flex items-start gap-5">
+                <div class="text-5xl">&#128132;</div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-1 text-pearl-50 font-serif">FACE Philosophy — Philosophy as a Brand</h3>
+                    <p class="text-sm text-navy-200 leading-relaxed max-w-3xl"><strong class="text-rose-200">FACE (Functional And Cosmetic Excellence)</strong> is a paradigm shift: aesthetics must be the byproduct of perfect function, not a replacement for it. Dr. Monika Sawicka's presidency of <strong class="text-rose-300">Face Poland</strong> is the single most under-utilised brand asset of the business. By positioning the clinic as the <em class="text-teal-300">clinical laboratory</em> of the FACE Philosophy, Klinika Orłowska transcends the commodity dental market.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 pillars -->
+        <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="glass rounded-2xl p-6 border-t-2 border-teal-400">
+                <div class="text-3xl mb-3">&#128170;</div>
+                <h4 class="font-bold text-base mb-2 text-pearl-50 font-serif">Biological Harmony</h4>
+                <p class="text-xs text-navy-300 leading-relaxed">Beyond "straightening teeth" — the health of the TMJ/SSŻ joints and the entire stomatognathic system is primary.</p>
+            </div>
+            <div class="glass rounded-2xl p-6 border-t-2 border-rose-300">
+                <div class="text-3xl mb-3">&#129504;</div>
+                <h4 class="font-bold text-base mb-2 text-pearl-50 font-serif">Comprehensive Diagnostics</h4>
+                <p class="text-xs text-navy-300 leading-relaxed">Breathing, chewing, swallowing, and speech are integrated into every orthodontic plan — not bolted on.</p>
+            </div>
+            <div class="glass rounded-2xl p-6 border-t-2 border-gold-300">
+                <div class="text-3xl mb-3">&#9974;</div>
+                <h4 class="font-bold text-base mb-2 text-pearl-50 font-serif">Long-term Stability</h4>
+                <p class="text-xs text-navy-300 leading-relaxed">Results that last decades — biology-led, not force-led. The opposite of fast cosmetic shortcuts.</p>
+            </div>
+        </div>
+
+        <!-- AI use for FACE -->
+        <div class="grid grid-cols-12 gap-6 mb-6">
+            <div class="col-span-7 glass rounded-2xl p-6">
+                <h3 class="font-bold mb-2 text-pearl-50 font-serif text-lg">AI Amplifiers for the FACE Philosophy</h3>
+                <p class="text-xs text-navy-300 mb-5">How technology turns philosophy into patient-facing magic</p>
+                <div class="space-y-3">
+                    <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-teal-400">
+                        <div class="flex items-start gap-3">
+                            <div class="text-xl">&#128247;</div>
+                            <div>
+                                <div class="text-sm font-bold text-teal-300 mb-1">3Shape Digital Smile Design</div>
+                                <div class="text-[11px] text-navy-300">Patients see their future smile in 3D — before they commit. Huge driver for Invisalign &amp; orthognathic consent.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-rose-300">
+                        <div class="flex items-start gap-3">
+                            <div class="text-xl">&#127788;</div>
+                            <div>
+                                <div class="text-sm font-bold text-rose-300 mb-1">Airway &amp; Posture Scanner</div>
+                                <div class="text-[11px] text-navy-300">AI video analysis of breathing pattern and postural alignment — the stomatognathic system in a single 30-second scan.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-gold-300">
+                        <div class="flex items-start gap-3">
+                            <div class="text-xl">&#128216;</div>
+                            <div>
+                                <div class="text-sm font-bold text-gold-300 mb-1">"FACE-Trained" Patient Chatbot</div>
+                                <div class="text-[11px] text-navy-300">Custom-trained on Face Poland teachings. Explains why the clinic treats the face, not just the teeth — in Dr. Monika's voice.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-navy-800/60 rounded-xl p-4 border-l-2 border-pearl-200">
+                        <div class="flex items-start gap-3">
+                            <div class="text-xl">&#127909;</div>
+                            <div>
+                                <div class="text-sm font-bold text-pearl-100 mb-1">AI Video Generator for "FACE Talks"</div>
+                                <div class="text-[11px] text-navy-300">Dr. Monika records once — AI repurposes into 60-sec Reels, subtitles in 4 languages, publishes weekly.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Face Poland dual portal -->
+            <div class="col-span-5 glass rounded-2xl p-6" style="background: linear-gradient(160deg, rgba(227,158,140,0.05), rgba(10,20,34,0));">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="tag bg-rose-300/20 text-rose-300">FACE POLAND</span>
+                    <h3 class="font-bold text-sm ml-2 text-pearl-50 font-serif">Dual-Purpose Portal</h3>
+                </div>
+                <p class="text-xs text-navy-300 mb-4">Today <code class="text-teal-300">facepoland.pl</code> only serves professional training. Transform it into a funnel for <em>both</em> elite doctors and sophisticated patients.</p>
+
+                <div class="bg-navy-800/60 rounded-xl p-4 mb-3 border border-rose-300/15">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-base">&#129496;</span>
+                        <div class="text-xs font-bold text-rose-300">For Doctors</div>
+                    </div>
+                    <div class="text-[11px] text-navy-300">Course catalogue · AI-powered case-library search · certification pathway · alumni directory.</div>
+                </div>
+
+                <div class="bg-navy-800/60 rounded-xl p-4 mb-3 border border-teal-500/15">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-base">&#129484;</span>
+                        <div class="text-xs font-bold text-teal-300">For Patients</div>
+                    </div>
+                    <div class="text-[11px] text-navy-300">"Find a FACE-certified clinic near you" directory + consumer-friendly education + direct booking into Klinika Orłowska as flagship.</div>
+                </div>
+
+                <div class="bg-gradient-to-br from-gold-300/10 to-rose-300/10 rounded-xl p-4 border border-gold-300/20 mt-4">
+                    <div class="text-[10px] uppercase tracking-widest text-gold-300 font-semibold mb-1">Brand Moat</div>
+                    <div class="text-[11px] text-navy-100 leading-relaxed">Once Face Poland becomes the "Seal of Quality" consumers search for, <strong class="text-gold-200">Klinika Orłowska becomes the category-defining clinic</strong> — not a commodity.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content pillars -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold mb-1 text-pearl-50 font-serif text-lg">2026 Content Pillars — Documenting Expertise</h3>
+            <p class="text-xs text-navy-300 mb-5">The solution to "lack of content" isn't more content — it's shifting from <em>"selling services"</em> to <em>"documenting expertise"</em>.</p>
+            <div class="grid grid-cols-4 gap-4">
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-rose-300">
+                    <div class="text-2xl mb-2">&#127909;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Academic Authority</h5>
+                    <p class="text-[11px] text-navy-300">Bi-weekly "FACE Talk" reels by Dr. Monika — TMJ &amp; facial aesthetics in 60 seconds.</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-teal-400">
+                    <div class="text-2xl mb-2">&#128118;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Family Legacy</h5>
+                    <p class="text-[11px] text-navy-300">Dr. Leszek's pediatric "day-in-the-life" clips — friendly, sterile, modern.</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-gold-300">
+                    <div class="text-2xl mb-2">&#128064;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Harmony Evolution</h5>
+                    <p class="text-[11px] text-navy-300">"Facial Harmony" before/after — full profile, not just teeth. FACE in action.</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-pearl-200">
+                    <div class="text-2xl mb-2">&#128077;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Myth-Busting</h5>
+                    <p class="text-[11px] text-navy-300">AI-generated graphics debunking dental myths — "Invisalign isn't only for simple cases" etc.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION 7: MEDICAL TOURISM            -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-tourism" class="section">
+
+        <div class="glass rounded-2xl p-6 mb-6 border-l-4 border-gold-300" style="background: linear-gradient(135deg, rgba(201,170,88,0.06), rgba(55,183,156,0.04));">
+            <div class="flex items-start gap-5">
+                <div class="text-5xl">&#9973;</div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-1 text-pearl-50 font-serif">The "Sea-Side Dental Wellness" Opportunity</h3>
+                    <p class="text-sm text-navy-200 leading-relaxed max-w-3xl">Gdynia Orłowo is a resort corridor — Baltic beaches, luxury hotels in Sopot, direct flights from London, Oslo, Stockholm, Frankfurt. Klinika Orłowska is <strong class="text-gold-300">3km from the sea</strong>, minutes from five-star properties, and offers academic-level care at ~70% less than UK prices. Today: zero international funnel. With AI: a complete medical-tourism engine.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing comparison -->
+        <div class="grid grid-cols-12 gap-6 mb-6">
+            <div class="col-span-7 glass rounded-2xl p-6">
+                <h3 class="font-bold mb-1 text-pearl-50 font-serif text-lg">Pricing Advantage — Klinika Orłowska vs UK/US</h3>
+                <p class="text-xs text-navy-300 mb-4">Premium Polish pricing, dramatic international savings</p>
+                <div class="relative" style="height:300px;">
+                    <canvas id="tourismChart"></canvas>
+                </div>
+            </div>
+
+            <div class="col-span-5 space-y-3">
+                <div class="glass rounded-2xl p-4 border-l-2 border-teal-400">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-pearl-50">Dental Implant (single)</div>
+                            <div class="text-[10px] text-navy-300 mt-0.5">Klinika ~$1,017 · UK/US $3,500–5,000</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-black text-teal-300">~75%</div>
+                            <div class="text-[9px] text-teal-200">savings</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-4 border-l-2 border-gold-300">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-pearl-50">Porcelain Veneer</div>
+                            <div class="text-[10px] text-navy-300 mt-0.5">Klinika ~$407 · UK/US $1,200–2,000</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-black text-gold-300">~70%</div>
+                            <div class="text-[9px] text-gold-200">savings</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-4 border-l-2 border-rose-300">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-pearl-50">Invisalign Full Course</div>
+                            <div class="text-[10px] text-navy-300 mt-0.5">Klinika $3,500–4,500 · UK/US $6k–8k</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-black text-rose-300">~45%</div>
+                            <div class="text-[9px] text-rose-200">savings</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-4 border-l-2 border-pearl-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-pearl-50">Panoramic X-Ray</div>
+                            <div class="text-[10px] text-navy-300 mt-0.5">Klinika ~$20 · UK/US $150–250</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-black text-pearl-100">~90%</div>
+                            <div class="text-[9px] text-pearl-200">savings</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tourism AI funnel -->
+        <div class="glass rounded-2xl p-6 mb-6">
+            <h3 class="font-bold mb-2 text-pearl-50 font-serif text-lg">The AI-Powered Tourism Funnel</h3>
+            <p class="text-xs text-navy-300 mb-6">From Instagram ad in Stockholm to aligner check-up in Sopot — all automated</p>
+
+            <div class="grid grid-cols-5 gap-3">
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-teal-400 relative">
+                    <div class="absolute top-3 right-3 text-[10px] text-teal-300 font-bold">01</div>
+                    <div class="text-2xl mb-2">&#128241;</div>
+                    <div class="text-xs font-bold text-pearl-50 mb-1">Discovery</div>
+                    <div class="text-[10px] text-navy-300">Reel in EN/DE/SV · "Smile makeover by the Baltic Sea"</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-teal-400 relative">
+                    <div class="absolute top-3 right-3 text-[10px] text-teal-300 font-bold">02</div>
+                    <div class="text-2xl mb-2">&#128172;</div>
+                    <div class="text-xs font-bold text-pearl-50 mb-1">AI Triage</div>
+                    <div class="text-[10px] text-navy-300">scanO-style photo upload → preliminary Oral Health Report</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-teal-400 relative">
+                    <div class="absolute top-3 right-3 text-[10px] text-teal-300 font-bold">03</div>
+                    <div class="text-2xl mb-2">&#128197;</div>
+                    <div class="text-xs font-bold text-pearl-50 mb-1">Tele-Consult</div>
+                    <div class="text-[10px] text-navy-300">30-min video with Dr. Monika / Leszek · treatment plan &amp; quote</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-teal-400 relative">
+                    <div class="absolute top-3 right-3 text-[10px] text-teal-300 font-bold">04</div>
+                    <div class="text-2xl mb-2">&#9992;&#65039;</div>
+                    <div class="text-xs font-bold text-pearl-50 mb-1">Travel Agent AI</div>
+                    <div class="text-[10px] text-navy-300">Bundles flights + Sheraton Sopot + clinic shuttle in one click</div>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-teal-400 relative">
+                    <div class="absolute top-3 right-3 text-[10px] text-teal-300 font-bold">05</div>
+                    <div class="text-2xl mb-2">&#129517;</div>
+                    <div class="text-xs font-bold text-pearl-50 mb-1">Remote Follow-Up</div>
+                    <div class="text-[10px] text-navy-300">AI tracks post-op at home · monthly aligner check-ins by video</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wellness partnerships -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold mb-2 text-pearl-50 font-serif text-lg">Seaside Wellness Partnerships</h3>
+            <p class="text-xs text-navy-300 mb-5">Bundle dental care with a Baltic longevity retreat — the "Longevity Integration" trend in action</p>
+            <div class="grid grid-cols-4 gap-4">
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-gold-300">
+                    <div class="text-2xl mb-2">&#127968;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Luxury Hotels</h5>
+                    <p class="text-[11px] text-navy-300">Sheraton Sopot · Quadrille Relais &amp; Châteaux · Radisson Blu</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-teal-400">
+                    <div class="text-2xl mb-2">&#128167;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Spa &amp; IV Wellness</h5>
+                    <p class="text-[11px] text-navy-300">IV nutrient therapy, cryotherapy, Baltic thalasso &mdash; pre &amp; post treatment</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-rose-300">
+                    <div class="text-2xl mb-2">&#128717;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Breath &amp; Yoga</h5>
+                    <p class="text-[11px] text-navy-300">Breathwork studios align with FACE's airway focus &mdash; natural bundle</p>
+                </div>
+                <div class="bg-navy-800/60 rounded-xl p-4 border-t-2 border-pearl-200">
+                    <div class="text-2xl mb-2">&#127829;</div>
+                    <h5 class="text-sm font-bold mb-1 text-pearl-50">Fine Dining</h5>
+                    <p class="text-[11px] text-navy-300">Michelin-guide soft-diet menus for post-surgery patients &mdash; no sad hospital food</p>
+                </div>
+            </div>
+            <div class="mt-4 bg-gradient-to-r from-gold-300/10 via-rose-300/8 to-teal-400/10 rounded-xl p-4 border border-gold-300/15">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">&#128142;</span>
+                    <div class="text-[11px] text-navy-100"><strong class="text-gold-300">The pitch:</strong> "Fly in Monday. Consultation &amp; digital smile design Tuesday. Treatment Wednesday–Thursday. Spa &amp; beach recovery Friday–Sunday. Fly home with a new smile and a tan." Average package: <strong class="text-gold-200">€4,800–12,000</strong>.</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION 8: REVENUE IMPACT & ROADMAP   -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-roi" class="section">
+
+        <div class="grid grid-cols-12 gap-6 mb-6">
+            <div class="col-span-7">
+                <div class="glass rounded-2xl p-8">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center text-pearl-50 text-xl">&#128200;</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-pearl-50 font-serif">Revenue Calculator</h3>
+                            <p class="text-xs text-navy-300">Move the sliders to see Klinika Orłowska's scenario</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-7">
+                        <div class="flex justify-between items-center mb-3">
+                            <label class="text-sm font-medium">Monthly Inquiries (all channels)</label>
+                            <div class="glass-light rounded-lg px-3 py-1"><span class="text-lg font-bold text-teal-300" id="leadsVal">220</span></div>
+                        </div>
+                        <input type="range" min="40" max="600" value="220" class="slider-track w-full" id="leadsSlider" oninput="updateROI()" style="--val:32%">
+                        <div class="flex justify-between text-[10px] text-navy-500 mt-1"><span>40</span><span>600</span></div>
+                    </div>
+                    <div class="mb-7">
+                        <div class="flex justify-between items-center mb-3">
+                            <label class="text-sm font-medium">Current Booking Rate</label>
+                            <div class="glass-light rounded-lg px-3 py-1"><span class="text-lg font-bold text-teal-300" id="convVal">18</span><span class="text-sm text-navy-400">%</span></div>
+                        </div>
+                        <input type="range" min="5" max="45" value="18" class="slider-track w-full" id="convSlider" oninput="updateROI()" style="--val:33%">
+                        <div class="flex justify-between text-[10px] text-navy-500 mt-1"><span>5%</span><span>45%</span></div>
+                    </div>
+                    <div class="mb-7">
+                        <div class="flex justify-between items-center mb-3">
+                            <label class="text-sm font-medium">Avg Lifetime Case Value (€)</label>
+                            <div class="glass-light rounded-lg px-3 py-1"><span class="text-lg font-bold text-teal-300" id="ltvVal">3,800</span><span class="text-sm text-navy-400">&#8364;</span></div>
+                        </div>
+                        <input type="range" min="600" max="14000" value="3800" step="100" class="slider-track w-full" id="ltvSlider" oninput="updateROI()" style="--val:24%">
+                        <div class="flex justify-between text-[10px] text-navy-500 mt-1"><span>&#8364;600</span><span>&#8364;14,000</span></div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="flex justify-between items-center mb-3">
+                            <label class="text-sm font-medium">AI Uplift (booking + acceptance combined)</label>
+                            <div class="glass-light rounded-lg px-3 py-1"><span class="text-lg font-bold text-teal-300" id="upliftVal">35</span><span class="text-sm text-navy-400">%</span></div>
+                        </div>
+                        <input type="range" min="10" max="75" value="35" class="slider-track w-full" id="upliftSlider" oninput="updateROI()" style="--val:38%">
+                        <div class="flex justify-between text-[10px] text-navy-500 mt-1"><span>10%</span><span>75%</span></div>
+                    </div>
+                </div>
+
+                <!-- Impact bars -->
+                <div class="glass rounded-2xl p-6 mt-6">
+                    <h3 class="font-bold text-base mb-4 text-pearl-50 font-serif">Where AI Moves the Needle</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>&#9889; First reply (hours &rarr; seconds)</span><span class="text-teal-300 font-bold">~100% faster</span></div>
+                            <div class="h-3 bg-navy-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-700 to-teal-400 rounded-full" style="width:98%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>&#129463; Diagnostic disease detection</span><span class="text-teal-300 font-bold">+37%</span></div>
+                            <div class="h-3 bg-navy-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-700 to-teal-400 rounded-full" style="width:75%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>&#128190; Treatment acceptance (consent)</span><span class="text-teal-300 font-bold">+30%</span></div>
+                            <div class="h-3 bg-navy-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-gold-300 to-teal-400 rounded-full" style="width:70%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>&#129302; Front-desk admin automated</span><span class="text-teal-300 font-bold">80%</span></div>
+                            <div class="h-3 bg-navy-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-700 to-teal-400 rounded-full" style="width:80%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>&#127908; Doctor documentation time</span><span class="text-teal-300 font-bold">−50%</span></div>
+                            <div class="h-3 bg-navy-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-rose-300 to-teal-400 rounded-full" style="width:50%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>&#127760; Languages served natively</span><span class="text-teal-300 font-bold">PL · EN · DE · SV · NO</span></div>
+                            <div class="h-3 bg-navy-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-700 to-teal-300 rounded-full" style="width:100%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue output -->
+            <div class="col-span-5 space-y-6">
+                <div class="revenue-card rounded-3xl p-8 border border-teal-500/25 animate-pulse-glow">
+                    <div class="text-center">
+                        <div class="text-[10px] uppercase tracking-[0.3em] text-teal-300 font-semibold mb-2">Extra Annual Revenue with AI</div>
+                        <div class="text-6xl font-black text-pearl-50 mb-1 tracking-tight font-serif" id="revenueIncrease">&#8364;632,016</div>
+                        <div class="text-sm text-teal-200 mb-6">per year, on top of current revenue</div>
+
+                        <div class="h-px bg-gradient-to-r from-transparent via-teal-500/50 to-transparent my-6"></div>
+
+                        <div class="grid grid-cols-2 gap-4 text-left">
+                            <div>
+                                <div class="text-[10px] text-navy-400 uppercase tracking-widest">Current Annual</div>
+                                <div class="text-xl font-bold text-navy-200" id="currentAnnual">&#8364;1,805,760</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-navy-400 uppercase tracking-widest">With AI</div>
+                                <div class="text-xl font-bold text-teal-300" id="aiAnnual">&#8364;2,437,776</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-navy-400 uppercase tracking-widest">New Clients / Year</div>
+                                <div class="text-xl font-bold text-navy-200" id="currentMembers">475</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-navy-400 uppercase tracking-widest">AI New Clients / Year</div>
+                                <div class="text-xl font-bold text-teal-300" id="aiMembers">641</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6">
+                    <h4 class="font-bold text-sm mb-4 text-pearl-50 font-serif">Monthly Revenue: Before vs After</h4>
+                    <div style="height:220px;"><canvas id="roiChart"></canvas></div>
+                </div>
+
+                <div class="glass rounded-2xl p-6">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-400/20 flex items-center justify-center text-teal-300">&#10003;</div>
+                        <div>
+                            <div class="text-sm font-bold text-pearl-50 font-serif">Pays for Itself In</div>
+                            <div class="text-[10px] text-navy-400">Based on typical dental AI stack setup cost</div>
+                        </div>
+                    </div>
+                    <div class="bg-navy-800/80 rounded-xl p-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-navy-200">Estimated payback:</span>
+                            <span class="text-lg font-black text-teal-300" id="paybackPeriod">0.6 months</span>
+                        </div>
+                        <div class="mt-2 h-2 bg-navy-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-teal-600 to-teal-300 rounded-full" style="width:5%" id="paybackBar"></div>
+                        </div>
+                        <div class="flex justify-between text-[9px] text-navy-500 mt-1"><span>0</span><span>12 months</span></div>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6 border border-teal-500/20">
+                    <h4 class="font-bold text-sm mb-3 text-teal-300 font-serif">The Bottom Line</h4>
+                    <p class="text-[11px] text-navy-200 leading-relaxed">AI isn't replacing the Sawicki family — it's <strong class="text-pearl-50">protecting their time and clinical attention</strong>. It answers repeat questions, books appointments, validates X-rays, writes notes, and follows up with patients between visits. So when Dr. Monika, Dr. Leszek, or Dr. Robert step into the operatory, they arrive <strong class="text-pearl-50">present as clinicians, not exhausted as administrators</strong> — with 3,000+ patients still feeling individually cared for.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 12-Month Roadmap -->
+        <div class="glass rounded-2xl p-8 mt-6">
+            <h3 class="font-bold mb-2 text-pearl-50 font-serif text-xl">12-Month Executive Roadmap</h3>
+            <p class="text-xs text-navy-300 mb-6">From "digitally passive" to "2026 Industry Leader" in three phases</p>
+
+            <div class="grid grid-cols-3 gap-5">
+                <div class="rounded-2xl p-5 border border-teal-500/25" style="background: linear-gradient(160deg, rgba(55,183,156,0.08), rgba(10,20,34,0));">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="tag bg-teal-400/20 text-teal-300">PHASE 1</span>
+                        <span class="text-[10px] text-navy-400 uppercase tracking-widest">Months 1–3</span>
+                    </div>
+                    <h4 class="font-bold text-base text-pearl-50 font-serif mb-3">Digital Foundation</h4>
+                    <ul class="space-y-2.5 text-[11px] text-navy-200">
+                        <li class="flex gap-2"><span class="text-teal-300 mt-0.5">&#10003;</span><span>Migrate from Wix &rarr; headless WordPress / React</span></li>
+                        <li class="flex gap-2"><span class="text-teal-300 mt-0.5">&#10003;</span><span>Integrate ZnanyLekarz / Docplanner Pro booking</span></li>
+                        <li class="flex gap-2"><span class="text-teal-300 mt-0.5">&#10003;</span><span>Deploy Rondah AI receptionist — 24/7 calls &amp; WhatsApp</span></li>
+                        <li class="flex gap-2"><span class="text-teal-300 mt-0.5">&#10003;</span><span>Rebrand "Aesthetic Dentistry" &rarr; "Regenerative Dental Wellness"</span></li>
+                        <li class="flex gap-2"><span class="text-teal-300 mt-0.5">&#10003;</span><span>Launch multilingual SEO (PL · EN · DE)</span></li>
+                    </ul>
+                </div>
+                <div class="rounded-2xl p-5 border border-gold-300/25" style="background: linear-gradient(160deg, rgba(201,170,88,0.07), rgba(10,20,34,0));">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="tag bg-gold-300/20 text-gold-300">PHASE 2</span>
+                        <span class="text-[10px] text-navy-400 uppercase tracking-widest">Months 3–6</span>
+                    </div>
+                    <h4 class="font-bold text-base text-pearl-50 font-serif mb-3">Clinical Augmentation</h4>
+                    <ul class="space-y-2.5 text-[11px] text-navy-200">
+                        <li class="flex gap-2"><span class="text-gold-300 mt-0.5">&#10003;</span><span>Onboard Pearl / Overjet diagnostic AI in every operatory</span></li>
+                        <li class="flex gap-2"><span class="text-gold-300 mt-0.5">&#10003;</span><span>Launch "FACE Talk" video series — Dr. Monika, weekly</span></li>
+                        <li class="flex gap-2"><span class="text-gold-300 mt-0.5">&#10003;</span><span>Roll out patient care loops (pre-op, post-op, recall)</span></li>
+                        <li class="flex gap-2"><span class="text-gold-300 mt-0.5">&#10003;</span><span>Launch "For International Patients" tourism portal</span></li>
+                        <li class="flex gap-2"><span class="text-gold-300 mt-0.5">&#10003;</span><span>3Shape Digital Smile Design in consultation rooms</span></li>
+                    </ul>
+                </div>
+                <div class="rounded-2xl p-5 border border-rose-300/25" style="background: linear-gradient(160deg, rgba(227,158,140,0.07), rgba(10,20,34,0));">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="tag bg-rose-300/20 text-rose-300">PHASE 3</span>
+                        <span class="text-[10px] text-navy-400 uppercase tracking-widest">Months 6–12</span>
+                    </div>
+                    <h4 class="font-bold text-base text-pearl-50 font-serif mb-3">Total Optimisation</h4>
+                    <ul class="space-y-2.5 text-[11px] text-navy-200">
+                        <li class="flex gap-2"><span class="text-rose-300 mt-0.5">&#10003;</span><span>Deploy Ambient Voice AI scribe for all clinicians</span></li>
+                        <li class="flex gap-2"><span class="text-rose-300 mt-0.5">&#10003;</span><span>Partner with Sopot luxury hotels &amp; wellness providers</span></li>
+                        <li class="flex gap-2"><span class="text-rose-300 mt-0.5">&#10003;</span><span>Transform facepoland.pl into dual doctor/patient portal</span></li>
+                        <li class="flex gap-2"><span class="text-rose-300 mt-0.5">&#10003;</span><span>Launch "FACE-Certified Clinic" consumer directory</span></li>
+                        <li class="flex gap-2"><span class="text-rose-300 mt-0.5">&#10003;</span><span>Expand to full-mouth reconstruction tourism packages</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+// INBOX RENDERING
+const inboxRows = [
+    { p:'VIP',     pColor:'rose-300',  msg:'"Hi, I\'m flying from London next month for a full-mouth Invisalign consult. Can I combine with hotel?"',   cat:'Medical Tourism',  lang:'EN', action:'Booked 45-min tele-consult + sent Sheraton Sopot package',    speed:'3s',  sColor:'teal-300' },
+    { p:'URGENT',  pColor:'rose-400',  msg:'"Moja 7-letnia córka wybiła ząb dziś na placu zabaw — co robić?"',                                           cat:'Pediatric Emergency', lang:'PL', action:'Triage protocol sent · Dr. Leszek alerted via WhatsApp',      speed:'2s',  sColor:'rose-300' },
+    { p:'ROUTINE', pColor:'teal-300',  msg:'"Jakie są godziny otwarcia w sobotę?"',                                                                      cat:'Clinic Info',       lang:'PL', action:'Auto-reply · hours + map + booking link',                       speed:'1s',  sColor:'teal-300' },
+    { p:'HIGH',    pColor:'gold-300',  msg:'"Ich leide seit Jahren unter Kieferschmerzen — macht die Klinik TMJ-Diagnostik?"',                           cat:'FACE · TMJ/SSŻ',    lang:'DE', action:'Explained FACE philosophy · booked Dr. Monika consult',        speed:'4s',  sColor:'teal-300' },
+    { p:'ROUTINE', pColor:'teal-300',  msg:'"Ile kosztuje wybielanie zębów?"',                                                                           cat:'Pricing',           lang:'PL', action:'Quote range sent + post-whitening care tips',                   speed:'1s',  sColor:'teal-300' },
+    { p:'HIGH',    pColor:'gold-300',  msg:'"My orthodontist said I need jaw surgery — looking for a second opinion from an academic expert."',         cat:'Orthognathic',      lang:'EN', action:'Pre-consult forms sent · flagged for Dr. Monika review',        speed:'4s',  sColor:'teal-300' },
+    { p:'ROUTINE', pColor:'teal-300',  msg:'"Chciałbym przełożyć wizytę z wtorku na czwartek."',                                                         cat:'Reschedule',        lang:'PL', action:'Rescheduled · calendar synced · reminder queued',               speed:'2s',  sColor:'teal-300' },
+    { p:'HIGH',    pColor:'gold-300',  msg:'"Post-implant: gum feels tender on day 3. Is that normal?"',                                                 cat:'Post-Op Care',      lang:'EN', action:'Recovery protocol sent · Dr. Robert notified for review',      speed:'3s',  sColor:'teal-300' },
+    { p:'URGENT',  pColor:'rose-400',  msg:'"Ząb mądrości pęka, strasznie boli, nie mogę jeść od wczoraj."',                                             cat:'Dental Emergency',  lang:'PL', action:'Same-day slot opened · Dr. Robert surgery team alerted',       speed:'2s',  sColor:'rose-300' },
+    { p:'ROUTINE', pColor:'teal-300',  msg:'"Do you accept Medicover insurance?"',                                                                       cat:'Insurance',         lang:'EN', action:'Coverage details + pre-auth workflow sent',                     speed:'1s',  sColor:'teal-300' },
+];
+
+function renderInbox() {
+    const container = document.getElementById('inboxRows');
+    if (!container) return;
+    container.innerHTML = inboxRows.map(r => `
+        <div class="inbox-row grid grid-cols-12 px-6 py-4 items-center">
+            <div class="col-span-1"><span class="tag bg-${r.pColor}/15 text-${r.pColor}">${r.p}</span></div>
+            <div class="col-span-4 text-[11px] text-navy-200 italic leading-snug">${r.msg}</div>
+            <div class="col-span-2 text-[11px] text-teal-300 font-semibold">${r.cat}</div>
+            <div class="col-span-1 text-[11px] text-navy-300">${r.lang}</div>
+            <div class="col-span-2 text-[11px] text-navy-300">${r.action}</div>
+            <div class="col-span-2 flex items-center gap-2">
+                <span class="text-xs font-bold text-${r.sColor}">${r.speed}</span>
+                <div class="flex-1 h-1 bg-navy-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-${r.sColor} rounded-full" style="width:${100 - parseInt(r.speed)*8}%"></div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+</script>
+
+        </div>
+
+        <footer class="border-t border-white/5 px-8 py-6 mt-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm">&#128274;</span>
+                        <span class="text-[11px] text-navy-400"><strong class="text-navy-300">GDPR & RODO</strong> — patient data encrypted and stored in EU.</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm">&#127469;&#127473;</span>
+                        <span class="text-[11px] text-navy-400">Native PL · EN · DE · Scandinavian support.</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] text-navy-500">Built for <strong class="text-teal-300">Klinika Orłowska</strong> &amp; <strong class="text-rose-300">Face Poland</strong></span>
+                    <div class="w-1 h-1 rounded-full bg-navy-600"></div>
+                    <span class="text-[11px] text-navy-500">AI Strategy 2026</span>
+                </div>
+            </div>
+        </footer>
+    </main>
+</div>
+
+<script>
+const sectionTitles = {
+    overview:     ['Clinic Overview', 'The Sawicki Academic-Clinical Hybrid'],
+    market:       ['Market & Competition', 'Positioning in Gdynia Orłowo'],
+    diagnostic:   ['Diagnostic AI', 'Pearl / Overjet — Real-Time X-Ray Analysis'],
+    receptionist: ['AI Receptionist', '24/7 Smart Inbox — Rondah AI'],
+    carepath:     ['Patient Care Loops', 'Pre-Op, Post-Op & Recall Automation'],
+    face:         ['FACE Philosophy', 'Face Poland Synergy — Philosophy as a Brand'],
+    tourism:      ['Medical Tourism', 'Sea-Side Dental Wellness Packages'],
+    roi:          ['Revenue Impact', 'ROI Calculator & 12-Month Roadmap']
+};
+
+function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById('section-' + name);
+    if (el) el.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelector(`[data-section="${name}"]`).classList.add('active');
+    document.getElementById('sectionTitle').textContent = sectionTitles[name][0];
+    document.getElementById('sectionSubtitle').textContent = sectionTitles[name][1];
+    if (name === 'roi')        { renderROIChart();   updateROI(); }
+    if (name === 'overview')   { renderPatientsChart(); }
+    if (name === 'market')     { renderMarketChart(); }
+    if (name === 'tourism')    { renderTourismChart(); }
+    if (name === 'receptionist') renderInbox();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateClock() {
+    const now = new Date();
+    document.getElementById('currentTime').textContent =
+        now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) +
+        ' \u00B7 ' +
+        now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+
+<script id="chart-renderers">
+// Global defaults
+Chart.defaults.color = '#a9bccf';
+Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+
+// ───── PATIENTS CHART (doughnut) ─────
+let patientsChart;
+function renderPatientsChart() {
+    if (patientsChart) return;
+    const el = document.getElementById('patientsChart');
+    if (!el) return;
+    patientsChart = new Chart(el.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Complex ortho / surgical', 'Families (pediatric → adult)', 'Aesthetic / regenerative', 'Medical tourists (untapped)'],
+            datasets: [{
+                data: [35, 30, 20, 15],
+                backgroundColor: ['#37b79c', '#e39e8c', '#e2cb85', '#d8cfba'],
+                borderColor: '#0a1422',
+                borderWidth: 3,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#0e1c2d',
+                    borderColor: '#37b79c',
+                    borderWidth: 1,
+                    titleColor: '#fbfaf6',
+                    bodyColor: '#a9bccf',
+                    padding: 12,
+                    callbacks: { label: c => ` ${c.parsed}%  ·  ${c.label}` }
+                }
+            }
+        }
+    });
+}
+
+// ───── MARKET POSITIONING (bubble) ─────
+let marketChart;
+function renderMarketChart() {
+    if (marketChart) return;
+    const el = document.getElementById('marketChart');
+    if (!el) return;
+    marketChart = new Chart(el.getContext('2d'), {
+        type: 'bubble',
+        data: {
+            datasets: [
+                { label: 'Klinika Orłowska',  data: [{x: 3,   y: 9.5, r: 22}], backgroundColor: 'rgba(55,183,156,0.55)', borderColor: '#37b79c', borderWidth: 2 },
+                { label: 'Baltic Ortho',      data: [{x: 7,   y: 7.0, r: 16}], backgroundColor: 'rgba(227,158,140,0.45)', borderColor: '#e39e8c', borderWidth: 2 },
+                { label: 'Clinica Del Mare',  data: [{x: 9,   y: 7.0, r: 18}], backgroundColor: 'rgba(201,170,88,0.45)',  borderColor: '#c9aa58', borderWidth: 2 },
+                { label: 'NeoDentis',         data: [{x: 6.5, y: 7.5, r: 14}], backgroundColor: 'rgba(216,207,186,0.45)', borderColor: '#d8cfba', borderWidth: 2 },
+                { label: 'Squirrel K',        data: [{x: 8.5, y: 6.5, r: 13}], backgroundColor: 'rgba(169,188,207,0.4)',  borderColor: '#a9bccf', borderWidth: 2 },
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { title: { display: true, text: 'Digital Maturity', color: '#7a94b0' }, min: 0, max: 10, grid: { color: 'rgba(255,255,255,0.04)' } },
+                y: { title: { display: true, text: 'Clinical Depth',   color: '#7a94b0' }, min: 0, max: 10, grid: { color: 'rgba(255,255,255,0.04)' } }
+            },
+            plugins: {
+                legend: { labels: { boxWidth: 10, padding: 14 } },
+                tooltip: {
+                    backgroundColor: '#0e1c2d',
+                    borderColor: '#37b79c',
+                    borderWidth: 1,
+                    callbacks: { label: c => ` ${c.dataset.label}  ·  Digital ${c.parsed.x}/10  ·  Clinical ${c.parsed.y}/10` }
+                }
+            }
+        }
+    });
+}
+
+// ───── TOURISM PRICING CHART (bar) ─────
+let tourismChart;
+function renderTourismChart() {
+    if (tourismChart) return;
+    const el = document.getElementById('tourismChart');
+    if (!el) return;
+    tourismChart = new Chart(el.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Dental Implant', 'Porcelain Veneer', 'Invisalign Full', 'Panoramic X-Ray'],
+            datasets: [
+                { label: 'Klinika Orłowska (USD)', data: [1017, 407, 4000, 20],  backgroundColor: '#37b79c', borderRadius: 6 },
+                { label: 'UK / US average (USD)',  data: [4200, 1600, 7000, 200], backgroundColor: '#e39e8c', borderRadius: 6 },
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => '$' + v.toLocaleString() } }
+            },
+            plugins: {
+                legend: { labels: { boxWidth: 10, padding: 12 } },
+                tooltip: {
+                    backgroundColor: '#0e1c2d',
+                    borderColor: '#37b79c',
+                    borderWidth: 1,
+                    callbacks: { label: c => ` ${c.dataset.label}: $${c.parsed.y.toLocaleString()}` }
+                }
+            }
+        }
+    });
+}
+
+// ───── ROI CHART (line) ─────
+let roiChart;
+function renderROIChart() {
+    const el = document.getElementById('roiChart');
+    if (!el) return;
+    if (roiChart) { roiChart.destroy(); }
+    roiChart = new Chart(el.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'],
+            datasets: [
+                {
+                    label: 'Current',
+                    data: Array(12).fill(150480),
+                    borderColor: '#a9bccf',
+                    backgroundColor: 'rgba(169,188,207,0.08)',
+                    borderWidth: 2,
+                    borderDash: [4,4],
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 0
+                },
+                {
+                    label: 'With AI',
+                    data: [160000, 172000, 182000, 192000, 198000, 202000, 203148, 203148, 203148, 203148, 203148, 203148],
+                    borderColor: '#37b79c',
+                    backgroundColor: 'rgba(55,183,156,0.15)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    fill: true,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#37b79c'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+                y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => '€' + (v/1000) + 'k', font: { size: 9 } } }
+            },
+            plugins: {
+                legend: { labels: { boxWidth: 10, padding: 10, font: { size: 10 } } },
+                tooltip: {
+                    backgroundColor: '#0e1c2d',
+                    borderColor: '#37b79c',
+                    borderWidth: 1,
+                    callbacks: { label: c => ` ${c.dataset.label}: €${c.parsed.y.toLocaleString()}` }
+                }
+            }
+        }
+    });
+}
+
+// ───── ROI CALCULATOR ─────
+function updateROI() {
+    const leads   = parseInt(document.getElementById('leadsSlider').value);
+    const conv    = parseInt(document.getElementById('convSlider').value);
+    const ltv     = parseInt(document.getElementById('ltvSlider').value);
+    const uplift  = parseInt(document.getElementById('upliftSlider').value);
+
+    document.getElementById('leadsVal').textContent   = leads;
+    document.getElementById('convVal').textContent    = conv;
+    document.getElementById('ltvVal').textContent     = ltv.toLocaleString();
+    document.getElementById('upliftVal').textContent  = uplift;
+
+    // update slider track fills
+    document.getElementById('leadsSlider').style.setProperty('--val',  ((leads-40)/(600-40)*100) + '%');
+    document.getElementById('convSlider').style.setProperty('--val',   ((conv-5)/(45-5)*100) + '%');
+    document.getElementById('ltvSlider').style.setProperty('--val',    ((ltv-600)/(14000-600)*100) + '%');
+    document.getElementById('upliftSlider').style.setProperty('--val', ((uplift-10)/(75-10)*100) + '%');
+
+    const currentClientsYr = Math.round(leads * 12 * (conv/100));
+    const currentAnnual    = currentClientsYr * ltv;
+
+    // AI uplift compounds across volume (1.2x) and acceptance (1 + uplift/100 * adjustment)
+    const aiClientsYr      = Math.round(currentClientsYr * (1 + uplift/100));
+    const aiAnnual         = Math.round(aiClientsYr * ltv * 1.08);  // small ARPU uplift from bigger cases
+    const increase         = aiAnnual - currentAnnual;
+
+    document.getElementById('currentAnnual').textContent   = '€' + currentAnnual.toLocaleString();
+    document.getElementById('aiAnnual').textContent        = '€' + aiAnnual.toLocaleString();
+    document.getElementById('revenueIncrease').textContent = '€' + increase.toLocaleString();
+    document.getElementById('currentMembers').textContent  = currentClientsYr.toLocaleString();
+    document.getElementById('aiMembers').textContent       = aiClientsYr.toLocaleString();
+
+    // Payback: assume €35k / year AI stack cost
+    const annualCost  = 35000;
+    const monthlyGain = increase / 12;
+    const payback     = monthlyGain > 0 ? Math.max(0.2, (annualCost / monthlyGain)) : 99;
+    document.getElementById('paybackPeriod').textContent = payback.toFixed(1) + ' months';
+    document.getElementById('paybackBar').style.width    = Math.min(100, (payback/12)*100) + '%';
+}
+</script>
+
+</body>
+</html>
